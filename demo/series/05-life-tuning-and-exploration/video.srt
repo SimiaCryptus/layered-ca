@@ -1,0 +1,20 @@
+1
+00:00:03,305 --> 00:00:11,865
+Beyond Conway's classic thresholds, you can widen the Life search radius and customize birth and survival ranges for organic, botanical growth.
+
+2
+00:00:12,325 --> 00:00:21,445
+Let's raise the search radius to three, set birth to five neighbors, widen survival from three to six, and launch four ants from the center.
+
+3
+00:00:31,655 --> 00:00:38,855
+With a wider neighborhood, Life forms slower, denser clusters that cling to the ants' freshly painted trails.
+
+4
+00:00:40,476 --> 00:00:49,516
+For serendipitous discovery, click Randomize All to scramble rules, masks, and thresholds at once, then reset and start a brand-new world.
+
+5
+00:00:51,519 --> 00:01:00,399
+Clicking the canvas expands the simulation to fullscreen zoom so you can inspect every pixel up close, and pressing Escape brings you right back.
+

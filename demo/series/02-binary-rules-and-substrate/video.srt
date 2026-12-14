@@ -1,0 +1,20 @@
+1
+00:00:03,055 --> 00:00:10,255
+Each substrate color maps to a single bit in the ant's turning rule: zero turns left, and one turns right.
+
+2
+00:00:10,712 --> 00:00:21,032
+Clicking the rule bits to spell one-one-zero-zero creates a symmetric binary rule. Watch how the ant carves an expanding crystalline structure instead of chaos.
+
+3
+00:00:24,099 --> 00:00:32,739
+Now let's expand the substrate from four colors to six. Both the color palette and the binary rule editors automatically grow to six bits.
+
+4
+00:00:34,493 --> 00:00:43,213
+We can also click Random Rule to sample a fresh six-bit trajectory and reset the grid to watch a completely different multi-color terrain unfold.
+
+5
+00:00:47,154 --> 00:00:54,594
+Tiny flips in a six-bit string transform the geometry from tight crystals to sprawling, multicolored mazes.
+

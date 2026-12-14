@@ -1,0 +1,79 @@
+{
+  "projectName": "Layered Cellular Automata",
+  "tagline": "Binary-coded Langton ants, a multi-color substrate, and selective Conway's Game of Life coupled on one grid.",
+  "repoUrl": "math.cognotik.com/experiments/layered_ca/",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#0f0f23",
+    "surface": "#1a1a2e",
+    "brand": "#00ff88",
+    "accent": "#ff4d6d",
+    "text": "#f0f4f8",
+    "textMuted": "#94a3b8"
+  },
+  "intro": {
+    "durationSec": 3.2,
+    "eyebrow": "Cognotik Math",
+    "title": "Layered Cellular Automata",
+    "subtitle": "Langton's ants, colored substrate, and selective Conway's Life.",
+    "badges": ["Langton's Ant", "Color Substrate", "Selective Life"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "heading": "Explore Layered Cellular Automata",
+    "subtitle": "Interactive emergent systems — free in your browser.",
+    "url": "math.cognotik.com/experiments/layered_ca/",
+    "cta": "Launch Experiment"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 14,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-layered-architecture",
+      "label": "Three Coupled Automata",
+      "startSec": 2.65,
+      "endSec": 14.65
+    },
+    {
+      "slug": "01-layered-architecture",
+      "label": "Emergent Life Colonies",
+      "startSec": 38.9,
+      "endSec": 49.9
+    },
+    {
+      "slug": "02-binary-rules-and-substrate",
+      "label": "Binary Rules & Crystalline Trails",
+      "startSec": 10.55,
+      "endSec": 21.85
+    },
+    {
+      "slug": "03-activation-mask-and-inhibition",
+      "label": "Positive Activation & Inhibition",
+      "startSec": 40.1,
+      "endSec": 48.7
+    },
+    {
+      "slug": "04-multi-ant-choreography",
+      "label": "Multi-Ant Swarms",
+      "startSec": 51.75,
+      "endSec": 59.55
+    },
+    {
+      "slug": "05-life-tuning-and-exploration",
+      "label": "Fullscreen Pixel Zoom",
+      "startSec": 51.35,
+      "endSec": 60.85
+    }
+  ]
+}
