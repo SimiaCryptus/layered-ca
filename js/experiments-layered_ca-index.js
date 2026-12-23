@@ -1,12 +1,182 @@
+import { createExperimentConfig } from '../../../js/experiment-config.js';
+
+const VALID_GRID_SIZES = [50, 75, 100, 125, 150, 175, 200, 250, 300, 400, 500];
+
+function parseGridSize(raw) {
+  const n = Number.parseInt(String(raw), 10);
+  if (!Number.isFinite(n)) return 150;
+  let best = VALID_GRID_SIZES[0];
+  let bestDist = Math.abs(n - best);
+  for (const s of VALID_GRID_SIZES) {
+    const d = Math.abs(n - s);
+    if (d < bestDist) {
+      best = s;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
+function serializeBits(arr) {
+  if (!Array.isArray(arr)) return '';
+  return arr.map((b) => (b ? '1' : '0')).join('');
+}
+
+function parseBits(raw, fallback) {
+  if (Array.isArray(raw)) {
+    const bits = raw.slice(0, 8).map((v) => (Number(v) ? 1 : 0));
+    return bits.length >= 2 ? bits : [...fallback];
+  }
+  if (typeof raw === 'string') {
+    const clean = raw.replace(/[^01]/g, '').slice(0, 8);
+    if (clean.length >= 2) {
+      return [...clean].map((ch) => (ch === '1' ? 1 : 0));
+    }
+  }
+  return [...fallback];
+}
+
+function normalizeBits(arr, length, fallback) {
+  const src = Array.isArray(arr) ? arr : fallback;
+  const out = [];
+  for (let i = 0; i < length; i++) {
+    const v = i < src.length ? src[i] : fallback[i % fallback.length];
+    out.push(v ? 1 : 0);
+  }
+  return out;
+}
+
+const CONFIG_SCHEMA = {
+  speed: { type: 'int', min: 1, max: 2000, default: 30, urlKey: 'spd' },
+  gridSize: {
+    type: 'int',
+    min: 50,
+    max: 500,
+    default: 150,
+    urlKey: 'grid',
+    structural: true,
+    parse: parseGridSize,
+  },
+  numColors: { type: 'int', min: 2, max: 8, default: 4, urlKey: 'colors', structural: true },
+  numAnts: { type: 'int', min: 1, max: 8, default: 1, urlKey: 'ants', structural: true },
+  antSpawnMode: {
+    type: 'enum',
+    options: ['center', 'corners', 'edges', 'random', 'grid'],
+    default: 'center',
+    urlKey: 'spawn',
+    structural: true,
+  },
+  antSync: {
+    type: 'enum',
+    options: ['synchronized', 'independent', 'offset'],
+    default: 'synchronized',
+    urlKey: 'sync',
+    structural: true,
+  },
+  antRule: {
+    type: 'json',
+    default: [0, 1, 0, 1],
+    urlKey: 'rule',
+    serialize: serializeBits,
+    parse: (raw) => parseBits(raw, [0, 1, 0, 1]),
+  },
+  activationMask: {
+    type: 'json',
+    default: [1, 0, 1, 0],
+    urlKey: 'mask',
+    serialize: serializeBits,
+    parse: (raw) => parseBits(raw, [1, 0, 1, 0]),
+  },
+  activationMode: {
+    type: 'json',
+    default: [1, 0, 1, 0],
+    urlKey: 'mode',
+    serialize: serializeBits,
+    parse: (raw) => parseBits(raw, [1, 0, 1, 0]),
+  },
+  lifeRadius: { type: 'int', min: 1, max: 5, default: 2, urlKey: 'lr' },
+  birthRule: { type: 'int', min: 1, max: 12, default: 3, urlKey: 'b' },
+  survivalMin: { type: 'int', min: 1, max: 12, default: 2, urlKey: 'smin' },
+  survivalMax: { type: 'int', min: 1, max: 12, default: 3, urlKey: 'smax' },
+  antActivationRadius: { type: 'int', min: 0, max: 5, default: 2, urlKey: 'ar' },
+  activationProbability: { type: 'float', min: 0, max: 1, precision: 2, default: 0.4, urlKey: 'ap' },
+};
+
+const PRESETS = {
+  default: {
+    label: 'Classic 4-Color',
+    description: 'Single Langton ant on 4-color substrate gating Conway Life with alternating +/- activation.',
+    params: {},
+  },
+  'quad-swarm': {
+    label: 'Quad Swarm',
+    description: 'Four corner-spawned ants with offset rules weaving intersecting life corridors.',
+    params: {
+      numAnts: 4,
+      antSpawnMode: 'corners',
+      antSync: 'offset',
+      numColors: 4,
+      antRule: [0, 1, 1, 0],
+      activationMask: [1, 0, 1, 1],
+      activationMode: [1, 0, 1, 0],
+      speed: 15,
+    },
+  },
+  'inhibitor-garden': {
+    label: 'Inhibitor Garden',
+    description: '6-color substrate with strong negative inhibition zones and extended radius-3 Life.',
+    params: {
+      numColors: 6,
+      numAnts: 2,
+      antSpawnMode: 'center',
+      antSync: 'synchronized',
+      antRule: [0, 1, 1, 0, 1, 0],
+      activationMask: [1, 1, 0, 1, 1, 0],
+      activationMode: [1, 0, 0, 1, 0, 0],
+      lifeRadius: 3,
+      birthRule: 4,
+      survivalMin: 3,
+      survivalMax: 5,
+      antActivationRadius: 3,
+      activationProbability: 0.55,
+      speed: 20,
+    },
+  },
+  'crystal-lattice': {
+    label: 'Crystal Lattice',
+    description: 'Grid of 4 synchronized ants carving symmetric 8-color geometric highways.',
+    params: {
+      numColors: 8,
+      numAnts: 4,
+      antSpawnMode: 'grid',
+      antSync: 'synchronized',
+      antRule: [0, 1, 0, 1, 1, 0, 1, 0],
+      activationMask: [1, 0, 1, 0, 1, 0, 1, 0],
+      activationMode: [1, 1, 0, 0, 1, 1, 0, 0],
+      lifeRadius: 1,
+      birthRule: 3,
+      survivalMin: 2,
+      survivalMax: 3,
+      antActivationRadius: 2,
+      activationProbability: 0.35,
+      speed: 15,
+    },
+  },
+};
+
 class BinaryCodedAutomata {
   constructor() {
     this.canvas = document.getElementById('canvas');
+    this.stage = document.getElementById('stage');
+    this.telemetry = document.getElementById('telemetry');
     this.ctx = this.canvas.getContext('2d');
     this.imageData = null;
     this.pixelData = null;
     this.gridSize = 150;
     this.cellSize = 4;
     this.running = false;
+    this._runTimer = null;
+    this.expConfig = null;
     this.generation = 0;
     this.isZoomed = false;
     // Multi-ant system
@@ -53,6 +223,35 @@ class BinaryCodedAutomata {
     this.updateRuleEditors();
     this.initializeAnts();
     this.reset();
+
+    this.expConfig = createExperimentConfig({
+      slug: 'layered-ca',
+      version: 1,
+      schema: CONFIG_SCHEMA,
+      presets: PRESETS,
+      getState: () => this.getConfigState(),
+      applyState: (state, meta) => this.applyConfigState(state, meta),
+      isRunning: () => this.running,
+      onVisibilityPause: () => this.stopRun(),
+      onVisibilityResume: () => this.startRun(),
+      onLaunchFlags: ({ autoplay, warmup }) => {
+        if (warmup > 0) {
+          const steps = Math.min(warmup, 2000);
+          for (let i = 0; i < steps; i++) {
+            this.moveAllAnts();
+            this.updateLife();
+            this.generation++;
+          }
+          this.updateStats();
+          this.draw();
+        }
+        if (autoplay === true) {
+          this.startRun();
+        } else if (autoplay === false) {
+          this.stopRun();
+        }
+      },
+    });
   }
   hexToRgb(hex) {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -77,82 +276,123 @@ class BinaryCodedAutomata {
       e.preventDefault();
       this.toggleZoom();
     });
-    // ESC key to exit zoom
+    // Keyboard shortcuts: ESC to exit zoom, Space to start/stop
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isZoomed) {
         this.toggleZoom();
+        return;
+      }
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        this.toggleSimulation();
       }
     });
-    // Handle window resize when zoomed
-    window.addEventListener('resize', () => {
-      if (this.isZoomed) {
-        this.updateZoomedCanvasSize();
+    // Reflow canvas whenever the stage resizes (docking, undocking, splitter drag, viewport resize)
+    const handleStageResize = () => {
+      const prevW = this.canvas.width;
+      const prevH = this.canvas.height;
+      this.updateCanvasSize();
+      if (
+        this.substrateGrid.length === this.gridSize &&
+        (this.canvas.width !== prevW || this.canvas.height !== prevH)
+      ) {
+        this.draw();
       }
-    });
+    };
+    if (typeof ResizeObserver === 'function' && this.stage) {
+      new ResizeObserver(handleStageResize).observe(this.stage);
+    }
+    window.addEventListener('resize', handleStageResize);
+
+    const resetDefaultsBtn = document.getElementById('btn-reset-defaults');
+    if (resetDefaultsBtn) {
+      resetDefaultsBtn.addEventListener('click', () => {
+        if (this.expConfig) this.expConfig.resetDefaults({ push: true });
+        else this.resetDefaults();
+      });
+    }
 
     document.getElementById('speed').addEventListener('input', (e) => {
-      this.speed = parseInt(e.target.value);
+      this.speed = parseInt(e.target.value, 10);
       const speedText =
         this.speed >= 1000 ? (this.speed / 1000).toFixed(1) + ' s' : this.speed + ' ms';
       document.getElementById('speedValue').textContent = speedText;
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('numColors').addEventListener('input', (e) => {
-      this.numColors = parseInt(e.target.value);
+      this.numColors = parseInt(e.target.value, 10);
       document.getElementById('numColorsValue').textContent = this.numColors;
       this.resizeRules();
       this.updateColorGrid();
       this.updateRuleEditors();
+      this.updateRuleDisplay();
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('numAnts').addEventListener('input', (e) => {
-      this.numAnts = parseInt(e.target.value);
+      this.numAnts = parseInt(e.target.value, 10);
       document.getElementById('numAntsValue').textContent = this.numAnts;
       this.initializeAnts();
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('antSpawnMode').addEventListener('change', (e) => {
       this.antSpawnMode = e.target.value;
       this.initializeAnts();
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('antSync').addEventListener('change', (e) => {
       this.antSync = e.target.value;
       this.initializeAnts();
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('lifeRadius').addEventListener('input', (e) => {
-      this.lifeRadius = parseInt(e.target.value);
+      this.lifeRadius = parseInt(e.target.value, 10);
       document.getElementById('radiusValue').textContent = this.lifeRadius;
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('birthRule').addEventListener('input', (e) => {
-      this.birthRule = parseInt(e.target.value);
+      this.birthRule = parseInt(e.target.value, 10);
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('survivalMin').addEventListener('input', (e) => {
-      this.survivalMin = parseInt(e.target.value);
+      this.survivalMin = parseInt(e.target.value, 10);
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('survivalMax').addEventListener('input', (e) => {
-      this.survivalMax = parseInt(e.target.value);
+      this.survivalMax = parseInt(e.target.value, 10);
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('antActivationRadius').addEventListener('input', (e) => {
-      this.antActivationRadius = parseInt(e.target.value);
+      this.antActivationRadius = parseInt(e.target.value, 10);
       document.getElementById('antRadiusValue').textContent = this.antActivationRadius;
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('activationProbability').addEventListener('input', (e) => {
-      this.activationProbability = parseInt(e.target.value) / 100;
-      document.getElementById('activationProbValue').textContent = parseInt(e.target.value) + '%';
+      this.activationProbability = parseInt(e.target.value, 10) / 100;
+      document.getElementById('activationProbValue').textContent =
+        parseInt(e.target.value, 10) + '%';
+      this.expConfig?.notifyChange();
     });
 
     document.getElementById('gridSize').addEventListener('change', (e) => {
-      this.gridSize = parseInt(e.target.value);
+      this.gridSize = parseInt(e.target.value, 10);
       this.updateCanvasSize();
       this.initializeAnts();
       this.reset();
+      this.expConfig?.notifyChange();
     });
   }
 
@@ -380,11 +620,8 @@ class BinaryCodedAutomata {
       row.className = 'rule-row';
 
       const colorIndicator = document.createElement('div');
-      colorIndicator.style.width = '20px';
-      colorIndicator.style.height = '20px';
+      colorIndicator.className = 'rule-swatch';
       colorIndicator.style.backgroundColor = this.colorPalette[i];
-      colorIndicator.style.border = '1px solid #666';
-      colorIndicator.style.borderRadius = '3px';
 
       const bit = document.createElement('div');
       bit.className = `rule-bit ${rule[i] ? 'active' : ''}`;
@@ -402,6 +639,7 @@ class BinaryCodedAutomata {
         this.updateRuleDisplay();
 
         label.textContent = `Color ${i}: ${editorId.includes('antRule') ? (rule[i] ? 'Right' : 'Left') : rule[i] ? 'Activate' : 'No Effect'}`;
+        this.expConfig?.notifyChange();
       });
 
       const label = document.createElement('span');
@@ -418,16 +656,10 @@ class BinaryCodedAutomata {
     let modeEditor = document.getElementById('activationModeEditor');
     if (!modeEditor) {
       const modeGroup = document.createElement('div');
-      modeGroup.style.marginTop = '15px';
-      const modeLabel = document.createElement('label');
+      modeGroup.className = 'rule-mode-group';
+      const modeLabel = document.createElement('div');
+      modeLabel.className = 'rule-sublabel';
       modeLabel.textContent = 'Activation Mode (+/-)';
-      modeLabel.style.color = '#00ff88';
-      modeLabel.style.fontWeight = 'bold';
-      modeLabel.style.fontSize = '13px';
-      modeLabel.style.textTransform = 'uppercase';
-      modeLabel.style.letterSpacing = '0.5px';
-      modeLabel.style.marginBottom = '5px';
-      modeLabel.style.display = 'block';
       modeEditor = document.createElement('div');
       modeEditor.id = 'activationModeEditor';
       modeEditor.className = 'rule-editor';
@@ -440,25 +672,17 @@ class BinaryCodedAutomata {
       const row = document.createElement('div');
       row.className = 'rule-row';
       const colorIndicator = document.createElement('div');
-      colorIndicator.style.width = '20px';
-      colorIndicator.style.height = '20px';
+      colorIndicator.className = 'rule-swatch';
       colorIndicator.style.backgroundColor = this.colorPalette[i];
-      colorIndicator.style.border = '1px solid #666';
-      colorIndicator.style.borderRadius = '3px';
       const modeButton = document.createElement('div');
-      modeButton.className = 'rule-bit';
-      modeButton.style.width = '30px';
+      modeButton.className = `rule-bit ${this.activationMode[i] ? 'mode-pos' : 'mode-neg'}`;
       modeButton.textContent = this.activationMode[i] ? '+' : '-';
-      modeButton.style.backgroundColor = this.activationMode[i] ? '#00ff88' : '#ff3333';
-      modeButton.style.color = this.activationMode[i] ? '#000' : '#fff';
-      modeButton.style.fontWeight = 'bold';
-      modeButton.style.fontSize = '16px';
       modeButton.addEventListener('click', () => {
         this.activationMode[i] = 1 - this.activationMode[i];
         modeButton.textContent = this.activationMode[i] ? '+' : '-';
-        modeButton.style.backgroundColor = this.activationMode[i] ? '#00ff88' : '#ff3333';
-        modeButton.style.color = this.activationMode[i] ? '#000' : '#fff';
-        label.textContent = `Color ${i}: ${this.activationMode[i] ? 'Positive' : 'Negative'}`;
+        modeButton.className = `rule-bit ${this.activationMode[i] ? 'mode-pos' : 'mode-neg'}`;
+        label.textContent = `Color ${i}: ${this.activationMode[i] ? 'Positive (Normal)' : 'Negative (Isolated)'}`;
+        this.expConfig?.notifyChange();
       });
       const label = document.createElement('span');
       label.textContent = `Color ${i}: ${this.activationMode[i] ? 'Positive (Normal)' : 'Negative (Isolated)'}`;
@@ -484,47 +708,213 @@ class BinaryCodedAutomata {
   }
 
   updateNormalCanvasSize() {
-    const maxCanvasSize = Math.min(window.innerWidth * 0.8, window.innerHeight * 0.6, 800);
+    const rect = this.stage ? this.stage.getBoundingClientRect() : null;
+    const availW = rect && rect.width > 0 ? rect.width - 28 : window.innerWidth - 28;
+    const availH = rect && rect.height > 0 ? rect.height - 102 : window.innerHeight - 102;
+    const maxCanvasSize = Math.max(this.gridSize, Math.min(availW, availH));
     this.cellSize = Math.max(1, Math.floor(maxCanvasSize / this.gridSize));
     const actualCanvasSize = this.gridSize * this.cellSize;
-    this.canvas.width = actualCanvasSize;
-    this.canvas.height = actualCanvasSize;
-    this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
-    this.pixelData = this.imageData.data;
+    if (this.canvas.width !== actualCanvasSize || this.canvas.height !== actualCanvasSize) {
+      this.canvas.width = actualCanvasSize;
+      this.canvas.height = actualCanvasSize;
+      this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
+      this.pixelData = this.imageData.data;
+    } else if (!this.imageData) {
+      this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
+      this.pixelData = this.imageData.data;
+    }
   }
 
   updateZoomedCanvasSize() {
-    const maxWidth = window.innerWidth - 40;
-    const maxHeight = window.innerHeight - 40;
-    const maxCanvasSize = Math.min(maxWidth, maxHeight);
+    const rect = this.stage ? this.stage.getBoundingClientRect() : null;
+    const availW = rect && rect.width > 0 ? rect.width : window.innerWidth;
+    const availH = rect && rect.height > 0 ? rect.height : window.innerHeight;
+    const maxCanvasSize = Math.max(this.gridSize, Math.min(availW, availH));
     this.cellSize = Math.max(1, Math.floor(maxCanvasSize / this.gridSize));
     const actualCanvasSize = this.gridSize * this.cellSize;
-    this.canvas.width = actualCanvasSize;
-    this.canvas.height = actualCanvasSize;
-    this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
-    this.pixelData = this.imageData.data;
+    if (this.canvas.width !== actualCanvasSize || this.canvas.height !== actualCanvasSize) {
+      this.canvas.width = actualCanvasSize;
+      this.canvas.height = actualCanvasSize;
+      this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
+      this.pixelData = this.imageData.data;
+    } else if (!this.imageData) {
+      this.imageData = this.ctx.createImageData(actualCanvasSize, actualCanvasSize);
+      this.pixelData = this.imageData.data;
+    }
   }
+
   toggleZoom() {
     this.isZoomed = !this.isZoomed;
-    const container = document.querySelector('.canvas-container');
-    const hint = document.querySelector('.zoom-hint');
+    const container = this.stage || document.querySelector('.canvas-container');
+    const hint = document.getElementById('stage-hint') || document.querySelector('.zoom-hint');
     if (this.isZoomed) {
-      container.classList.add('zoomed');
-      hint.textContent = 'Click or press ESC to exit zoom';
-      document.body.style.overflow = 'hidden';
+      if (container) container.classList.add('zoomed');
+      if (hint) {
+        hint.innerHTML =
+          'Click canvas or press <kbd class="exp-kbd">Esc</kbd> to exit zoom';
+      }
       this.updateZoomedCanvasSize();
     } else {
-      container.classList.remove('zoomed');
-      hint.textContent = 'Click to zoom';
-      document.body.style.overflow = '';
+      if (container) container.classList.remove('zoomed');
+      if (hint) {
+        hint.innerHTML =
+          'Click canvas to toggle zoom · <kbd class="exp-kbd">Space</kbd> start/stop · <kbd class="exp-kbd">S</kbd> settings';
+      }
       this.updateNormalCanvasSize();
     }
-    // Redraw with new size
     this.draw();
   }
 
+  syncStartStopBtn() {
+    const btn = document.getElementById('startStop');
+    if (!btn) return;
+    btn.innerHTML = this.running
+      ? '⏸ <span class="exp-hide-mobile">Stop</span>'
+      : '▶ <span class="exp-hide-mobile">Start</span>';
+  }
+
+  getConfigState() {
+    return {
+      speed: this.speed,
+      gridSize: this.gridSize,
+      numColors: this.numColors,
+      numAnts: this.numAnts,
+      antSpawnMode: this.antSpawnMode,
+      antSync: this.antSync,
+      antRule: [...this.antRule],
+      activationMask: [...this.activationMask],
+      activationMode: [...this.activationMode],
+      lifeRadius: this.lifeRadius,
+      birthRule: this.birthRule,
+      survivalMin: this.survivalMin,
+      survivalMax: this.survivalMax,
+      antActivationRadius: this.antActivationRadius,
+      activationProbability: Math.round(this.activationProbability * 100) / 100,
+    };
+  }
+
+  applyConfigState(s, { structural = false } = {}) {
+    this.speed = s.speed;
+    this.gridSize = s.gridSize;
+    this.numColors = s.numColors;
+    this.numAnts = s.numAnts;
+    this.antSpawnMode = s.antSpawnMode;
+    this.antSync = s.antSync;
+    this.antRule = normalizeBits(s.antRule, this.numColors, [0, 1, 0, 1]);
+    this.activationMask = normalizeBits(s.activationMask, this.numColors, [1, 0, 1, 0]);
+    this.activationMode = normalizeBits(s.activationMode, this.numColors, [1, 0, 1, 0]);
+    this.lifeRadius = s.lifeRadius;
+    this.birthRule = s.birthRule;
+    this.survivalMin = s.survivalMin;
+    this.survivalMax = s.survivalMax;
+    this.antActivationRadius = s.antActivationRadius;
+    this.activationProbability = s.activationProbability;
+
+    const speedEl = document.getElementById('speed');
+    if (speedEl) speedEl.value = String(this.speed);
+    const speedValEl = document.getElementById('speedValue');
+    if (speedValEl) {
+      speedValEl.textContent =
+        this.speed >= 1000 ? (this.speed / 1000).toFixed(1) + ' s' : this.speed + ' ms';
+    }
+    const gridEl = document.getElementById('gridSize');
+    if (gridEl) gridEl.value = String(this.gridSize);
+    const colorsEl = document.getElementById('numColors');
+    if (colorsEl) colorsEl.value = String(this.numColors);
+    const colorsValEl = document.getElementById('numColorsValue');
+    if (colorsValEl) colorsValEl.textContent = String(this.numColors);
+    const antsEl = document.getElementById('numAnts');
+    if (antsEl) antsEl.value = String(this.numAnts);
+    const antsValEl = document.getElementById('numAntsValue');
+    if (antsValEl) antsValEl.textContent = String(this.numAnts);
+    const spawnEl = document.getElementById('antSpawnMode');
+    if (spawnEl) spawnEl.value = this.antSpawnMode;
+    const syncEl = document.getElementById('antSync');
+    if (syncEl) syncEl.value = this.antSync;
+    const lrEl = document.getElementById('lifeRadius');
+    if (lrEl) lrEl.value = String(this.lifeRadius);
+    const lrValEl = document.getElementById('radiusValue');
+    if (lrValEl) lrValEl.textContent = String(this.lifeRadius);
+    const bEl = document.getElementById('birthRule');
+    if (bEl) bEl.value = String(this.birthRule);
+    const sminEl = document.getElementById('survivalMin');
+    if (sminEl) sminEl.value = String(this.survivalMin);
+    const smaxEl = document.getElementById('survivalMax');
+    if (smaxEl) smaxEl.value = String(this.survivalMax);
+    const arEl = document.getElementById('antActivationRadius');
+    if (arEl) arEl.value = String(this.antActivationRadius);
+    const arValEl = document.getElementById('antRadiusValue');
+    if (arValEl) arValEl.textContent = String(this.antActivationRadius);
+    const apPct = Math.round(this.activationProbability * 100);
+    const apEl = document.getElementById('activationProbability');
+    if (apEl) apEl.value = String(apPct);
+    const apValEl = document.getElementById('activationProbValue');
+    if (apValEl) apValEl.textContent = `${apPct}%`;
+
+    this.updateColorGrid();
+    this.updateRuleEditors();
+    this.updateRuleDisplay();
+
+    if (structural || !this.substrateGrid.length || this.substrateGrid.length !== this.gridSize) {
+      this.updateCanvasSize();
+      this.reset();
+    } else {
+      for (let i = 0; i < this.ants.length; i++) {
+        this.ants[i].rule = this.getAntRule(i);
+        this.ants[i].activationMask = this.getAntActivationMask(i);
+        this.ants[i].activationMode = this.getAntActivationMode(i);
+      }
+      this.updateStats();
+      this.draw();
+    }
+  }
+
+  resetDefaults() {
+    this.speed = 30;
+    this.gridSize = 150;
+    this.numColors = 4;
+    this.numAnts = 1;
+    this.antSpawnMode = 'center';
+    this.antSync = 'synchronized';
+    this.antRule = [0, 1, 0, 1];
+    this.activationMask = [1, 0, 1, 0];
+    this.activationMode = [1, 0, 1, 0];
+    this.lifeRadius = 2;
+    this.birthRule = 3;
+    this.survivalMin = 2;
+    this.survivalMax = 3;
+    this.antActivationRadius = 2;
+    this.activationProbability = 0.4;
+
+    document.getElementById('speed').value = '30';
+    document.getElementById('speedValue').textContent = '30 ms';
+    document.getElementById('gridSize').value = '150';
+    document.getElementById('numColors').value = '4';
+    document.getElementById('numColorsValue').textContent = '4';
+    document.getElementById('numAnts').value = '1';
+    document.getElementById('numAntsValue').textContent = '1';
+    document.getElementById('antSpawnMode').value = 'center';
+    document.getElementById('antSync').value = 'synchronized';
+    document.getElementById('lifeRadius').value = '2';
+    document.getElementById('radiusValue').textContent = '2';
+    document.getElementById('birthRule').value = '3';
+    document.getElementById('survivalMin').value = '2';
+    document.getElementById('survivalMax').value = '3';
+    document.getElementById('antActivationRadius').value = '2';
+    document.getElementById('antRadiusValue').textContent = '2';
+    document.getElementById('activationProbability').value = '40';
+    document.getElementById('activationProbValue').textContent = '40%';
+
+    this.updateCanvasSize();
+    this.updateColorGrid();
+    this.updateRuleEditors();
+    this.updateRuleDisplay();
+    this.reset();
+    window.ExperimentUI?.toast('Defaults restored');
+  }
+
   reset() {
-    this.running = false;
+    this.stopRun();
     this.generation = 0;
 
     this.initializeAnts();
@@ -540,14 +930,14 @@ class BinaryCodedAutomata {
       .fill(null)
       .map(() => new Array(this.gridSize).fill(0));
 
-    document.getElementById('startStop').textContent = 'Start';
+    this.syncStartStopBtn();
     this.updateStats();
     this.draw();
   }
 
   randomize() {
-    this.randomizeRule();
-    this.randomizeMask();
+    this.randomizeRule({ push: false });
+    this.randomizeMask({ push: false });
 
     this.lifeRadius = Math.floor(Math.random() * 5) + 1;
     document.getElementById('lifeRadius').value = this.lifeRadius;
@@ -578,9 +968,10 @@ class BinaryCodedAutomata {
     const speedText =
       this.speed >= 1000 ? (this.speed / 1000).toFixed(1) + ' s' : this.speed + ' ms';
     document.getElementById('speedValue').textContent = speedText;
+    this.expConfig?.notifyChange({ push: true });
   }
 
-  randomizeRule() {
+  randomizeRule({ push = true } = {}) {
     for (let i = 0; i < this.numColors; i++) {
       this.antRule[i] = Math.floor(Math.random() * 2);
     }
@@ -590,9 +981,10 @@ class BinaryCodedAutomata {
     if (this.ants && this.ants.length > 0) {
       this.initializeAnts();
     }
+    if (push) this.expConfig?.notifyChange({ push: true });
   }
 
-  randomizeMask() {
+  randomizeMask({ push = true } = {}) {
     for (let i = 0; i < this.numColors; i++) {
       this.activationMask[i] = Math.floor(Math.random() * 2);
     }
@@ -605,14 +997,30 @@ class BinaryCodedAutomata {
     if (this.ants && this.ants.length > 0) {
       this.initializeAnts();
     }
+    if (push) this.expConfig?.notifyChange({ push: true });
+  }
+
+  startRun() {
+    if (this.running) return;
+    this.running = true;
+    this.syncStartStopBtn();
+    this.run();
+  }
+
+  stopRun() {
+    this.running = false;
+    if (this._runTimer) {
+      clearTimeout(this._runTimer);
+      this._runTimer = null;
+    }
+    this.syncStartStopBtn();
   }
 
   toggleSimulation() {
-    this.running = !this.running;
-    document.getElementById('startStop').textContent = this.running ? 'Stop' : 'Start';
-
     if (this.running) {
-      this.run();
+      this.stopRun();
+    } else {
+      this.startRun();
     }
   }
 
@@ -620,7 +1028,10 @@ class BinaryCodedAutomata {
     if (!this.running) return;
 
     this.step();
-    setTimeout(() => this.run(), this.speed);
+    this._runTimer = setTimeout(() => {
+      this._runTimer = null;
+      this.run();
+    }, this.speed);
   }
 
   step() {
@@ -839,6 +1250,9 @@ class BinaryCodedAutomata {
       }
     }
     document.getElementById('inhibitedCells').textContent = inhibitedCells;
+    if (this.telemetry) {
+      this.telemetry.textContent = `gen ${this.generation} · life ${liveCells}`;
+    }
   }
 
   draw() {
