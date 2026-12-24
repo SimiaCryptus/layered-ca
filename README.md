@@ -1,108 +1,64 @@
-# Binary Coded Layered Autonoma
+# Binary Coded Layered Automata
 
-A single, interactive playground where three of my favorite cellular automata — **Langton's Ant**, a **multi-color
-substrate**, and **Conway's Game of Life** — all run at once, layered on top of one another and
-quietly influencing each other's behavior.
+An interactive cellular automaton playground where **multi-color Langton's ants** paint a 2–8 color toroidal substrate whose binary **activation mask** gates, seeds, and inhibits an extended **Conway's Game of Life** evolving on top of their trails.
 
-## A Little Background
+---
 
-Cellular automata are among the most delightful ideas in computing: you write down a handful of
-almost trivially simple rules, apply them uniformly to a grid of cells, and — it turns out —
-startling complexity emerges with no further intervention. Two of them are famous enough to have
-escaped the lab.
+## What You're Seeing (Quick Visual Guide)
 
-- **Conway's Game of Life** (1970) is the classic. Each cell is alive or dead; a small rule about how
-  many neighbors a cell has decides whether it lives, dies, or is born. From this, people have
-  built gliders, oscillators, and even working computers.
-- **Langton's Ant** (1986) is stranger and, to me, more hypnotic. A single "ant" walks a grid,
-  turning left or right depending on the color of the square beneath it and flipping that square's
-  color as it goes. For roughly ten thousand steps it produces apparent chaos — and then, quite
-  suddenly, it builds an orderly "highway" and marches off forever. Nobody told it to; the pattern
-  simply falls out of the rules.
+- **Colored grid tiles (substrate):** A 2–8 color terrain continuously repainted modulo $K$ by wandering ants; unvisited background cells stay dark until stepped on.
+- **Bright mint-green squares (`#00ff88`):** Live Game of Life cells, evolving only on substrate colors enabled by the binary **Life Activation Mask**.
+- **Dark red overlays:** Temporary **inhibition zones** stamped by ants stepping on negative-mode (`-`) colors; inhibited cells kill Life and decay stochastically at 10% per generation.
+- **Glowing colored squares with a yellow heading dot:** Up to 8 concurrent ants (numbered `0`–`7` when multiple ants are active). When paused, a faint yellow ring around Ant 0 previews the **Ant Radius** activation disk.
+- **Top HUD & Analysis tab:** Live counters for `gen` (generation), `life` (live cells), plus `Ant Steps`, `Marked Cells`, `Inhibited Cells`, and `Current Mask` inside **⚙ Settings → Analysis**.
 
-What this project does is ask a simple question: _what happens if you let these systems share a
-world?_ The ants don't just wander a two-color grid — they wander a substrate of up to eight colors,
-encoding their own turning rules in binary. And the Game of Life doesn't evolve everywhere; it only
-comes alive on the trails the ants leave behind, and only where the colors they paint are "activated"
-to permit it.
+---
 
-## What You're Looking At
+## Try These First (3 Signature Recipes)
 
-The system layers three interacting subsystems, and once you know what each contributes, the
-on-screen behavior becomes much easier to read:
+Open **⚙ Settings** (`S` or `,`) → **Simulation → Presets** and try these three contrasting regimes:
 
-1. **The colored substrate** — a grid of colored cells (you choose between 2 and 8 colors) that the
-   ants continuously repaint as they travel. This is the shared canvas; think of it as the terrain.
-2. **The binary-coded ants** — Langton-style ants (up to eight of them) whose "turn left or turn
-   right" decision is read from a binary rule, indexed by the color they're standing on. The classic
-   Langton ant is just one special case of this more general family.
-3. **The selective life layer** — a Game of Life that evolves _only_ on cells the ants have visited,
-   and _only_ where the underlying color has been switched on by an activation mask. Some colors
-   encourage life; others actively suppress it, creating "inhibition zones" that slowly heal over
-   time.
+| Recipe | Settings / Preset | What to Watch For |
+| :--- | :--- | :--- |
+| **1. Classic 4-Color** | Preset **Classic 4-Color** (`Colors = 4`, `Ants = 1`, `Rule = 0101`, `Mask = 1010`, `Life Radius = 2`) | A single ant weaves a chaotic 4-color core while green Life clusters ignite along fertile color bands and vanish when the ant repaints them. |
+| **2. Inhibitor Garden** | Preset **Inhibitor Garden** (`Colors = 6`, `Ants = 2`, `Rule = 011010`, `Mask = 110110`, `Mode = 100100`, `Life Radius = 3`) | Red inhibition scars trail behind the ants and carve shifting ecological borders between mutually isolated `+` and `-` Life domains. |
+| **3. Quad Swarm** | Preset **Quad Swarm** (`Ants = 4`, `Spawn = Corners`, `Sync = Offset Rules`, `Rule = 0110`, `Mask = 1011`) | Four corner ants run cyclically rotated rules, generating four distinct textures that collide and weave intersecting Life corridors across the torus. |
 
-Out of that interplay you get highways, fractal-looking boundaries, and little colonies of life that
-bloom and compete in regions tuned to particular color patterns. It's the kind of thing you can watch
-far longer than you'd expect.
+---
 
-## The Controls, in Plain Terms
+## How It Works (Intuition & Core Math)
 
-You don't need to understand every knob to enjoy the simulation, but a few are worth knowing:
+Every generation $t \to t+1$ couples two classical discrete dynamical systems on an $N \times N$ toroidal lattice $\Lambda_N = (\mathbb{Z}/N\mathbb{Z})^2$:
 
-- **Number of Substrate Colors** — more colors mean richer, less predictable terrain.
-- **Number of Ants** and **Spawn Mode** — run a single ant for the classic experience, or place a
-  whole team in the corners, along the edges, or scattered at random for kaleidoscopic interference.
-- **Ant Synchronization** — decide whether the ants all obey the same rule, each improvise their own,
-  or share a rotated variation of a common theme (the "offset" mode is my favorite for symmetry).
-- **Ant Rule** and **Activation Mask** — clickable rows of bits that let you author the ants'
-  behavior and decide which colors welcome or forbid life. This is where you become the composer.
-- **Life rules** (birth, survival range, search radius) — a generalized version of Conway's
-  thresholds, so you can tune life from fragile and sparse to slow and organic.
-- **Start / Stop / Step / Reset** and a family of **Randomize** buttons — the fastest way to stumble
-  onto something beautiful is simply to hit _Randomize All_ a few times and see what the system
-  offers up.
+1. **Multi-color ant turn & repaint:** Each ant $a$ reads the substrate color $c = C_t(x, y) \in \{0, \dots, K-1\}$, turns Left (`0`) or Right (`1`) according to its binary rule $R^{(a)}_c$, repaints the tile cyclically, and marks it visited:
+   $$C_{t+1}(x, y) = (c + 1) \bmod K, \qquad M_{t+1}(x, y) = 1.$$
+2. **Distance-faded activation or inhibition:** If the global activation mask $\mu_c = 1$, every eligible cell within Euclidean radius $r_a$ of the ant receives a stochastic pulse with probability
+   $$p(d) = \max\!\left(0,\; 1 - \frac{d}{r_a + 1}\right) \cdot p_{\text{act}},$$
+   seeding Life and clearing inhibition in Positive (`+`) mode ($\sigma_c = 1$), or killing Life and setting a decaying inhibition zone ($p_{\text{decay}} = 0.1$/gen) in Negative (`-`) mode ($\sigma_c = 0$).
+3. **Selective, mode-isolated Game of Life:** Every uninhibited eligible cell counts live neighbors within Euclidean disk radius $r_L$ that share its **same** activation mode ($\sigma_{c'} = \sigma_c$), then applies generalized birth/survival thresholds $(b, s_{\min}, s_{\max})$ (shifted down by 1 on `-` mode tiles).
 
-Click the canvas to zoom to fullscreen; press Esc to come back. A stats panel keeps a running tally
-of generations, ant steps, live cells, inhibited cells, and the currently active mask, so you can
-watch the numbers breathe along with the picture.
+For step-by-step intuition, a full control-panel decoder, and five guided browser labs, read the [Background & Learning Guide](docs/education/01-background.md). For exact equations, parameter tables, pseudocode, and a code-vs.-prose audit, see [Algorithm & Mathematical Formulation](docs/algorithm-and-math.md).
 
-## A Few Patterns Worth Trying
+---
 
-- Start simple: 4 colors with the rule `0101` reproduces the famous Langton's ant, and if you're
-  patient you'll see it discover its highway around the ten-thousand-step mark.
-- Try `1100` or `0011` for symmetric, expanding structures.
-- Mix positive and negative activation modes to set up competing regions of life with restless,
-  shifting borders.
-- Turn up the life search radius and birth threshold together for slow, almost botanical growth.
+## Documentation & Exploration Map
 
-## Why I Find It Interesting
+| Resource | Purpose |
+| :--- | :--- |
+| [Background & Learning Guide](docs/education/01-background.md) | Accessible intuition, visual & control-panel decoder, gentle math, and 5 Predict → Observe → Explain browser labs |
+| [Algorithm & Mathematical Formulation](docs/algorithm-and-math.md) | Code-grounded formal state space, transition equations, complete parameter/default table, pseudocode, and determinism notes |
+| [Narrated Demo Video Series](demo/series/index.html) | 5-episode narrated walkthrough covering layered architecture, binary rules, inhibition masks, multi-ant choreography, and Life tuning |
+| [Mathematical Glossary](../../glossary/index.html) | Definitions of cellular automata, toroidal topology, neighborhoods, and emergence across the collection |
 
-A few reasons, honestly. First, it's a compact demonstration of _emergence_ — the principle that
-complex, lifelike behavior can arise from rules simple enough to fit on an index card. Second, it's
-generative art that you author rather than merely observe; small changes to a binary string produce
-dramatically different worlds, which makes exploration genuinely rewarding. And third, it's a nice
-illustration of what happens when you _compose_ simple systems: the ants and the life layer are each
-well understood in isolation, but coupling them produces behavior neither exhibits alone.
-That last point — that _composing_ well-understood simple systems yields behavior none of them
-shows alone — is a thread running through several of these experiments. The **Symmetry Diffusion**
-toy composes symmetry groups with heat flow; the **Constrained Mesh** lab composes geometric
-energies with an exact collision wall. If the idea of emergence-through-composition appeals to
-you, those are kindred pieces.
+---
 
-I should be candid that this is an aesthetic and exploratory tool rather than a research instrument;
-I make no claims that the layered dynamics reveal anything new about the underlying automata. What it
-does offer is an unusually direct, tactile way to _feel_ how these systems behave.
+## Running Locally
 
-## Who Might Enjoy It
+Serve the `Math/` directory over any static HTTP server (ES modules require HTTP rather than `file://`):
 
-- **The simply curious**, who like watching complexity unfold from nothing and don't need a reason
-  beyond that.
-- **Educators and students**, as a hands-on illustration of emergence, cellular automata, and how a
-  few binary rules can encode surprisingly rich behavior — no programming background required.
-- **Generative-art enthusiasts**, who want a parameter space to wander and screenshots to capture.
-- **Fans of Conway and Langton**, who've seen each system on its own and are curious what happens
-  when they're made to share a grid.
+```bash
+cd Math
+npx http-server -p 8080
+```
 
-That's the whole idea: a small world governed by a few honest rules, offered up for you to poke at.
-Open it, randomize a few times, and see where it goes — I'd genuinely love to hear which patterns you
-find. Enjoy!
+Then open `http://localhost:8080/experiments/layered_ca/index.html`. Click the canvas to toggle fullscreen zoom, press `Space` to start/stop, and press `S` or `,` to open **Settings**.
