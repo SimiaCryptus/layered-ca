@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:03.184 --> 00:00:10.384
+00:00:03.205 --> 00:00:10.405
 Each substrate color maps to a single bit in the ant's turning rule: zero turns left, and one turns right.
 
 2
-00:00:10.846 --> 00:00:21.166
+00:00:10.869 --> 00:00:21.189
 Clicking the rule bits to spell one-one-zero-zero creates a symmetric binary rule. Watch how the ant carves an expanding crystalline structure instead of chaos.
 
 3
-00:00:22.153 --> 00:00:30.793
+00:00:22.138 --> 00:00:30.778
 Now let's expand the substrate from four colors to six. Both the color palette and the binary rule editors automatically grow to six bits.
 
 4
-00:00:31.869 --> 00:00:40.589
+00:00:31.797 --> 00:00:40.517
 We can also click Random Rule to sample a fresh six-bit trajectory and reset the grid to watch a completely different multi-color terrain unfold.
 
 5
-00:00:44.213 --> 00:00:51.653
+00:00:43.888 --> 00:00:51.328
 Tiny flips in a six-bit string transform the geometry from tight crystals to sprawling, multicolored mazes.
 
