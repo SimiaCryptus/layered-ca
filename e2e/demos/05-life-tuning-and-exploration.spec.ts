@@ -1,17 +1,20 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSetNumber,
   demoSweepSlider,
+  dockSettings,
   installDemoCursor,
   readStats,
   runSimulation,
-  scrollToCanvas,
   seedDeterministicRandom,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
+  stopSimulation,
+  waitForAppReady,
   waitForRender,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
@@ -77,20 +80,21 @@ test("Episode 5: Generalized Life rules, Randomize All, and fullscreen zoom", as
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#canvas")).toBeVisible();
+  await waitForAppReady(page);
   await demoSelect(page, page.locator("#gridSize"), "100", false);
   await demoSweepSlider(page, "#speed", 1, false);
-  await waitForRender(page);
+  await closeSettings(page, false);
 
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.tuneLife, async () => {
+    await dockSettings(page, paced);
     await demoSweepSlider(page, "#numAnts", 4, paced, { steps: 8, durationMs: 350, pauseAfterMs: 120 });
     await demoSweepSlider(page, "#lifeRadius", 3, paced, { steps: 6, durationMs: 300, pauseAfterMs: 120 });
     await demoSetNumber(page, "#birthRule", 5, paced, 150);
     await demoSetNumber(page, "#survivalMin", 3, paced, 150);
     await demoSetNumber(page, "#survivalMax", 6, paced, 150);
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#reset"), paced, 180);
   });
 
@@ -111,9 +115,10 @@ test("Episode 5: Generalized Life rules, Randomize All, and fullscreen zoom", as
   await demo.capture(page, "generalized-life-bloom", "Generalized Life with radius 3, birth 5, and survival 3–6.");
 
   await narrator.speakDuring(page, NARRATION.randomize, async () => {
+    await dockSettings(page, paced);
     await demoClick(page, page.locator("#randomize"), paced, 240);
     await demoSweepSlider(page, "#speed", 1, false);
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#reset"), paced, 200);
     await runSimulation(page, {
       durationMs: 3000,
@@ -127,7 +132,7 @@ test("Episode 5: Generalized Life rules, Randomize All, and fullscreen zoom", as
 
   await narrator.speakDuring(page, NARRATION.zoom, async () => {
     await demoClick(page, page.locator("#canvas"), paced, 400);
-    await expect(page.locator(".canvas-container")).toHaveClass(/zoomed/);
+    await expect(page.locator("#stage")).toHaveClass(/zoomed/);
     if (paced) {
       await page.waitForTimeout(2200);
     } else {
@@ -135,12 +140,9 @@ test("Episode 5: Generalized Life rules, Randomize All, and fullscreen zoom", as
     }
     await demo.capture(page, "fullscreen-zoom", "Fullscreen zoomed canvas view of the live simulation.");
     await page.keyboard.press("Escape");
-    await expect(page.locator(".canvas-container")).not.toHaveClass(/zoomed/);
+    await expect(page.locator("#stage")).not.toHaveClass(/zoomed/);
     await waitForRender(page);
-    const startStopBtn = page.locator("#startStop");
-    if ((await startStopBtn.textContent())?.trim() === "Stop") {
-      await demoClick(page, startStopBtn, paced, 200);
-    }
+    await stopSimulation(page, paced, 200);
   });
 
   await showOutroSplash(page, narrator);

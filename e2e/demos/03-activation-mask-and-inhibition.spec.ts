@@ -1,18 +1,20 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoSelect,
   demoSweepSlider,
+  dockSettings,
   installDemoCursor,
   readStats,
   runSimulation,
-  scrollToCanvas,
   seedDeterministicRandom,
   setActivationModes,
   setRuleBits,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
+  switchSettingsTab,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -77,10 +79,11 @@ test("Episode 3: Positive and negative life activation masks and inhibition zone
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#canvas")).toBeVisible();
+  await waitForAppReady(page);
   await demoSelect(page, page.locator("#gridSize"), "100", false);
   await demoSweepSlider(page, "#speed", 1, false);
-  await waitForRender(page);
+  await dockSettings(page, false);
+  await switchSettingsTab(page, "tab-rules", false);
 
   await narrator.say(page, NARRATION.intro);
   await narrator.say(page, NARRATION.positiveVsNegative);
@@ -98,7 +101,7 @@ test("Episode 3: Positive and negative life activation masks and inhibition zone
   await demo.capture(page, "mask-and-mode-config", "All four colors enabled in mask 1111 with alternating +/- activation modes.");
 
   await narrator.speakDuring(page, NARRATION.observe, async () => {
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await runSimulation(page, {
       durationMs: 3800,
       fastMs: 300,
@@ -112,6 +115,9 @@ test("Episode 3: Positive and negative life activation masks and inhibition zone
   expect(stats.markedCells).toBeGreaterThan(10);
   await demo.capture(page, "positive-negative-zones", "Competing green Life colonies and dark red inhibition zones across the substrate.");
 
-  await narrator.say(page, NARRATION.closing);
+  await narrator.speakDuring(page, NARRATION.closing, async () => {
+    await dockSettings(page, paced);
+    await switchSettingsTab(page, "tab-analysis", paced);
+  });
   await showOutroSplash(page, narrator);
 });

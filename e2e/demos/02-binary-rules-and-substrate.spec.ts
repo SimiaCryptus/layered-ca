@@ -1,19 +1,20 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSweepSlider,
+  dockSettings,
   installDemoCursor,
   readStats,
   runSimulation,
-  scrollToCanvas,
-  scrollToControls,
   seedDeterministicRandom,
   setRuleBits,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
+  switchSettingsTab,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -78,17 +79,18 @@ test("Episode 2: Binary ant rules and multi-color substrate expansion", async ({
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#canvas")).toBeVisible();
+  await waitForAppReady(page);
   await demoSelect(page, page.locator("#gridSize"), "100", false);
   await demoSweepSlider(page, "#speed", 1, false);
-  await waitForRender(page);
+  await dockSettings(page, false);
+  await switchSettingsTab(page, "tab-rules", false);
 
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.symmetric, async () => {
     await setRuleBits(page, "#antRuleEditor", "1100", paced, 220);
     await expect(page.locator("#antRuleDisplay")).toHaveText("1100");
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await runSimulation(page, {
       durationMs: 3200,
       fastMs: 260,
@@ -102,12 +104,13 @@ test("Episode 2: Binary ant rules and multi-color substrate expansion", async ({
   await demo.capture(page, "rule-1100-symmetric", "Symmetric expanding structure produced by binary ant rule 1100.");
 
   await narrator.speakDuring(page, NARRATION.expandColors, async () => {
-    await scrollToControls(page, paced);
+    await dockSettings(page, paced);
     await demoSweepSlider(page, "#numColors", 6, paced, {
       steps: 10,
       durationMs: 500,
       pauseAfterMs: 250,
     });
+    await switchSettingsTab(page, "tab-rules", paced);
   });
 
   await expect(page.locator("#numColorsValue")).toHaveText("6");
@@ -116,8 +119,8 @@ test("Episode 2: Binary ant rules and multi-color substrate expansion", async ({
   await demo.capture(page, "six-color-controls", "Substrate expanded to 6 colors with 6-bit rule and mask editors.");
 
   await narrator.speakDuring(page, NARRATION.randomRule, async () => {
-    await scrollToCanvas(page, paced);
     await demoClick(page, page.locator("#randomizeRule"), paced, 220);
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#reset"), paced, 220);
     await runSimulation(page, {
       durationMs: 3200,

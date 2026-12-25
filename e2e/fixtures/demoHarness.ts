@@ -2,21 +2,22 @@ import { createServer, type Server } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { DemoReport } from "../demoReport";
 import { DemoNarrator } from "../narrator";
 import { createSplashHelpers } from "./splash";
 import {
-  demoClick,
-  demoSelect,
+  demoClick as rawDemoClick,
+  demoSelect as rawDemoSelect,
   demoType,
   installDemoCursor,
 } from "./uiMotion";
 
-export { demoClick, demoSelect, demoType, installDemoCursor };
+export { demoType, installDemoCursor };
 
 const PROJECT_NAME = "layered-ca";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
+const MATH_ROOT = path.resolve(REPO_ROOT, "..", "..");
 export const DEMO_ROOT = path.join(REPO_ROOT, "demo");
 export const SERIES_DIR = path.join(DEMO_ROOT, "series");
 
@@ -52,9 +53,9 @@ async function startStaticAppServer(): Promise<StaticServer> {
     const rawUrl = req.url ?? "/";
     const pathname = decodeURIComponent(rawUrl.split("?")[0] ?? "/");
     const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    let filePath = path.resolve(REPO_ROOT, rel);
+    let filePath = path.resolve(MATH_ROOT, rel);
 
-    if (!filePath.startsWith(REPO_ROOT)) {
+    if (!filePath.startsWith(MATH_ROOT)) {
       res.writeHead(403);
       res.end("Forbidden");
       return;
@@ -86,7 +87,7 @@ async function startStaticAppServer(): Promise<StaticServer> {
   });
 
   const addr = server.address() as AddressInfo;
-  const url = `http://127.0.0.1:${addr.port}/`;
+  const url = `http://127.0.0.1:${addr.port}/experiments/layered_ca/index.html`;
 
   return {
     url,
@@ -129,34 +130,177 @@ export async function waitForRender(page: Page): Promise<void> {
   );
 }
 
+export type SettingsTabId =
+  | "tab-sim"
+  | "tab-rules"
+  | "tab-analysis"
+  | "tab-vis"
+  | "tab-about";
+
 /**
- * Smoothly scroll the page so the buttons, canvas, and stats bar are framed.
+ * Wait until the revamped experiment UI shell and canvas are fully booted.
  */
-export async function scrollToCanvas(page: Page, paced: boolean): Promise<void> {
-  await page.evaluate((smooth) => {
-    const buttons = document.querySelector(".buttons");
-    if (buttons) {
-      const top = buttons.getBoundingClientRect().top + window.scrollY - 16;
-      window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "instant" });
-    }
-  }, paced);
-  if (paced) {
-    await page.waitForTimeout(450);
-  }
+export async function waitForAppReady(page: Page): Promise<void> {
+  await page.locator("#canvas").waitFor({ state: "visible" });
+  await page.locator(".exp-hud").waitFor({ state: "visible" });
+  await page.locator("#telemetry").waitFor({ state: "visible" });
+  await page.waitForFunction(() => Boolean((window as any).ExperimentUI));
   await waitForRender(page);
 }
 
 /**
- * Smoothly scroll back to the top controls grid.
+ * Check whether the centralized Settings popup is currently open.
  */
-export async function scrollToControls(page: Page, paced: boolean): Promise<void> {
-  await page.evaluate((smooth) => {
-    window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "instant" });
-  }, paced);
-  if (paced) {
-    await page.waitForTimeout(450);
-  }
+export async function isSettingsOpen(page: Page): Promise<boolean> {
+  return page.locator("#settings-popup").isVisible();
+}
+
+/**
+ * Open the centralized Settings popup if it is currently closed.
+ */
+export async function openSettings(page: Page, paced: boolean): Promise<void> {
+  if (await isSettingsOpen(page)) return;
+  await rawDemoClick(page, page.locator("#btn-settings"), paced, 200);
+  await page.locator("#settings-popup").waitFor({ state: "visible" });
   await waitForRender(page);
+}
+
+/**
+ * Close the centralized Settings popup if it is currently open.
+ */
+export async function closeSettings(page: Page, paced: boolean): Promise<void> {
+  if (!(await isSettingsOpen(page))) return;
+  await rawDemoClick(page, page.locator("#btn-close-settings"), paced, 200);
+  await page.locator("#settings-popup").waitFor({ state: "hidden" });
+  await waitForRender(page);
+}
+
+/**
+ * Open and dock the Settings popup to the right split-pane so controls and
+ * canvas remain visible side-by-side.
+ */
+export async function dockSettings(page: Page, paced: boolean): Promise<void> {
+  await openSettings(page, paced);
+  const dock = await page.locator("#app").getAttribute("data-dock");
+  if (dock !== "right") {
+    await rawDemoClick(page, page.locator("#btn-dock"), paced, 220);
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Undock the Settings popup back to a floating window (if open and docked).
+ */
+export async function undockSettings(page: Page, paced: boolean): Promise<void> {
+  if (!(await isSettingsOpen(page))) return;
+  const dock = await page.locator("#app").getAttribute("data-dock");
+  if (dock !== "float") {
+    await rawDemoClick(page, page.locator("#btn-dock"), paced, 220);
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Switch to a specific `[role="tab"]` inside the Settings popup.
+ */
+export async function switchSettingsTab(
+  page: Page,
+  tabId: SettingsTabId,
+  paced: boolean,
+): Promise<void> {
+  await openSettings(page, paced);
+  const tab = page.locator(`#${tabId}`);
+  const selected = await tab.getAttribute("aria-selected");
+  if (selected !== "true") {
+    await rawDemoClick(page, tab, paced, 180);
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Expand a collapsible `<details class="exp-section">` by its `data-section-id`.
+ */
+export async function expandSection(
+  page: Page,
+  sectionId: string,
+  paced: boolean,
+): Promise<void> {
+  const section = page.locator(`details.exp-section[data-section-id="${sectionId}"]`);
+  const isOpen = await section.evaluate((el) => (el as HTMLDetailsElement).open);
+  if (!isOpen) {
+    await rawDemoClick(
+      page,
+      section.locator(":scope > summary.exp-section-summary"),
+      paced,
+      160,
+    );
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Ensure any control (by CSS selector or Locator) is visible and interactable:
+ * if it lives inside `#settings-popup`, opens the popup, switches to its owning
+ * `[role="tab"]`, expands its collapsed `<details class="exp-section">` if needed,
+ * and scrolls it into view.
+ */
+export async function ensureControlVisible(
+  page: Page,
+  target: string | Locator,
+  paced: boolean,
+): Promise<Locator> {
+  const locator = typeof target === "string" ? page.locator(target) : target;
+  const info = await locator.evaluate((el) => {
+    const popup = el.closest("#settings-popup");
+    const panel = el.closest('[role="tabpanel"]');
+    const section = el.closest("details.exp-section") as HTMLDetailsElement | null;
+    return {
+      inPopup: Boolean(popup),
+      tabId: panel?.getAttribute("aria-labelledby") ?? null,
+      sectionId: section?.dataset.sectionId ?? null,
+      sectionOpen: section ? section.open : true,
+    };
+  });
+
+  if (info.inPopup && info.tabId) {
+    await openSettings(page, paced);
+    await switchSettingsTab(page, info.tabId as SettingsTabId, paced);
+    if (info.sectionId && !info.sectionOpen) {
+      await expandSection(page, info.sectionId, paced);
+    }
+  }
+
+  await locator.scrollIntoViewIfNeeded();
+  return locator;
+}
+
+/**
+ * Click a locator, automatically revealing it first if it resides inside a
+ * hidden Settings tab or collapsed section.
+ */
+export async function demoClick(
+  page: Page,
+  locator: Locator,
+  enabled: boolean,
+  postPauseMs = 340,
+): Promise<void> {
+  await ensureControlVisible(page, locator, enabled);
+  await rawDemoClick(page, locator, enabled, postPauseMs);
+}
+
+/**
+ * Select an option in a `<select>`, automatically revealing it first if it
+ * resides inside a hidden Settings tab or collapsed section.
+ */
+export async function demoSelect(
+  page: Page,
+  locator: Locator,
+  value: string,
+  enabled: boolean,
+  postPauseMs = 380,
+): Promise<void> {
+  await ensureControlVisible(page, locator, enabled);
+  await rawDemoSelect(page, locator, value, enabled, postPauseMs);
 }
 
 /**
@@ -171,8 +315,7 @@ export async function demoSweepSlider(
   options: { steps?: number; durationMs?: number; pauseAfterMs?: number } = {},
 ): Promise<void> {
   const { steps = 16, durationMs = 550, pauseAfterMs = 200 } = options;
-  const slider = page.locator(selector);
-  await slider.scrollIntoViewIfNeeded();
+  const slider = await ensureControlVisible(page, selector, paced);
 
   const meta = await slider.evaluate((el) => {
     const input = el as HTMLInputElement;
@@ -244,10 +387,9 @@ export async function demoSetNumber(
   paced: boolean,
   pauseAfterMs = 200,
 ): Promise<void> {
-  const input = page.locator(selector);
-  await input.scrollIntoViewIfNeeded();
+  const input = await ensureControlVisible(page, selector, paced);
   if (paced) {
-    await demoClick(page, input, paced, 120);
+    await rawDemoClick(page, input, paced, 120);
   }
   await input.fill(String(value));
   await input.dispatchEvent("input");
@@ -269,13 +411,14 @@ export async function setRuleBits(
   paced: boolean,
   pauseBetweenMs = 180,
 ): Promise<void> {
+  await ensureControlVisible(page, editorSelector, paced);
   const bits = page.locator(`${editorSelector} .rule-bit`);
   const count = await bits.count();
   for (let i = 0; i < Math.min(count, targetBits.length); i++) {
     const bitEl = bits.nth(i);
     const current = (await bitEl.textContent())?.trim();
     if (current !== targetBits[i]) {
-      await demoClick(page, bitEl, paced, pauseBetweenMs);
+      await rawDemoClick(page, bitEl, paced, pauseBetweenMs);
     }
   }
   await waitForRender(page);
@@ -291,16 +434,39 @@ export async function setActivationModes(
   paced: boolean,
   pauseBetweenMs = 180,
 ): Promise<void> {
+  await ensureControlVisible(page, "#activationModeEditor", paced);
   const buttons = page.locator("#activationModeEditor .rule-bit");
   const count = await buttons.count();
   for (let i = 0; i < Math.min(count, targetModes.length); i++) {
     const btn = buttons.nth(i);
     const current = (await btn.textContent())?.trim();
     if (current !== targetModes[i]) {
-      await demoClick(page, btn, paced, pauseBetweenMs);
+      await rawDemoClick(page, btn, paced, pauseBetweenMs);
     }
   }
   await waitForRender(page);
+}
+
+/**
+ * Return true if the simulation is currently running (HUD button reads "⏸ Stop").
+ */
+export async function isSimulationRunning(page: Page): Promise<boolean> {
+  const label = (await page.locator("#startStop").textContent())?.trim() ?? "";
+  return label.includes("Stop");
+}
+
+/**
+ * Pause the simulation if it is currently running.
+ */
+export async function stopSimulation(
+  page: Page,
+  paced: boolean,
+  postPauseMs = 200,
+): Promise<void> {
+  if (await isSimulationRunning(page)) {
+    await rawDemoClick(page, page.locator("#startStop"), paced, postPauseMs);
+    await waitForRender(page);
+  }
 }
 
 /**
@@ -318,22 +484,37 @@ export async function runSimulation(
 ): Promise<void> {
   const { durationMs, fastMs = 200, stopAfter = true, paced } = options;
   const startStopBtn = page.locator("#startStop");
-  const label = (await startStopBtn.textContent())?.trim();
-  if (label === "Start") {
-    await demoClick(page, startStopBtn, paced, 150);
+  if (!(await isSimulationRunning(page))) {
+    await rawDemoClick(page, startStopBtn, paced, 150);
   }
   await page.waitForTimeout(paced ? durationMs : fastMs);
   if (stopAfter) {
-    const curLabel = (await startStopBtn.textContent())?.trim();
-    if (curLabel === "Stop") {
-      await demoClick(page, startStopBtn, paced, 200);
-    }
+    await stopSimulation(page, paced, 200);
+  } else {
+    await waitForRender(page);
   }
-  await waitForRender(page);
 }
 
 /**
- * Read current numeric stats from the stats bar.
+ * Read the floating HUD telemetry pill (`#telemetry`, e.g. "gen 42 · life 18").
+ */
+export async function readTelemetry(page: Page): Promise<{
+  raw: string;
+  generation: number;
+  liveCells: number;
+}> {
+  const raw = (await page.locator("#telemetry").textContent())?.trim() ?? "";
+  const genMatch = /gen\s+(\d+)/i.exec(raw);
+  const lifeMatch = /life\s+(\d+)/i.exec(raw);
+  return {
+    raw,
+    generation: genMatch ? parseInt(genMatch[1], 10) : 0,
+    liveCells: lifeMatch ? parseInt(lifeMatch[1], 10) : 0,
+  };
+}
+
+/**
+ * Read current numeric stats from the Analysis tab metrics elements.
  */
 export async function readStats(page: Page): Promise<{
   generation: number;

@@ -1,20 +1,20 @@
 1
-00:00:02,896 --> 00:00:10,576
+00:00:03,064 --> 00:00:10,744
 A single ant is hypnotic, but up to eight ants can share the same substrate, colliding and rewriting each other's trails.
 
 2
-00:00:11,035 --> 00:00:21,275
+00:00:11,201 --> 00:00:21,441
 Let's deploy four ants in the corners using Offset Rules. Each ant rotates the base turning rule by one bit, producing symmetric kaleidoscopic interference.
 
 3
-00:00:22,319 --> 00:00:31,039
+00:00:22,417 --> 00:00:31,137
 Notice the numbered ants advancing from all four corners, weaving distinct patches that soon collide and cross-pollinate Life.
 
 4
-00:00:32,090 --> 00:00:40,170
+00:00:32,135 --> 00:00:40,215
 Now let's scale up to six ants in a Grid Pattern with Independent Rules, where every ant improvises its own binary turning table.
 
 5
-00:00:46,099 --> 00:00:53,219
+00:00:45,535 --> 00:00:52,655
 Six independent agents turn the canvas into a living tapestry of competing highways and interlocking colonies.
 

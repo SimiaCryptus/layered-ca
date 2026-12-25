@@ -1,18 +1,18 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSweepSlider,
+  dockSettings,
   installDemoCursor,
   readStats,
   runSimulation,
-  scrollToCanvas,
-  scrollToControls,
   seedDeterministicRandom,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -77,18 +77,19 @@ test("Episode 4: Multi-ant spawn modes and synchronization strategies", async ({
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#canvas")).toBeVisible();
+  await waitForAppReady(page);
   await demoSelect(page, page.locator("#gridSize"), "100", false);
   await demoSweepSlider(page, "#speed", 1, false);
-  await waitForRender(page);
+  await closeSettings(page, false);
 
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.offsetCorners, async () => {
+    await dockSettings(page, paced);
     await demoSweepSlider(page, "#numAnts", 4, paced, { steps: 10, durationMs: 450, pauseAfterMs: 150 });
     await demoSelect(page, page.locator("#antSpawnMode"), "corners", paced, 250);
     await demoSelect(page, page.locator("#antSync"), "offset", paced, 250);
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#reset"), paced, 200);
   });
 
@@ -110,11 +111,11 @@ test("Episode 4: Multi-ant spawn modes and synchronization strategies", async ({
   await demo.capture(page, "four-ants-offset-trails", "Four corner ants weaving offset-rule patterns across the grid.");
 
   await narrator.speakDuring(page, NARRATION.gridIndependent, async () => {
-    await scrollToControls(page, paced);
+    await dockSettings(page, paced);
     await demoSweepSlider(page, "#numAnts", 6, paced, { steps: 10, durationMs: 400, pauseAfterMs: 150 });
     await demoSelect(page, page.locator("#antSpawnMode"), "grid", paced, 250);
     await demoSelect(page, page.locator("#antSync"), "independent", paced, 250);
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#reset"), paced, 200);
     await runSimulation(page, {
       durationMs: 3600,

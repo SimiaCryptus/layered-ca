@@ -1,17 +1,20 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSweepSlider,
+  dockSettings,
   installDemoCursor,
   readStats,
+  readTelemetry,
   runSimulation,
-  scrollToCanvas,
   seedDeterministicRandom,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
+  switchSettingsTab,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -76,20 +79,26 @@ test("Episode 1: Three coupled automata — ant, substrate, and selective Life",
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#canvas")).toBeVisible();
+  await waitForAppReady(page);
   await expect(page.locator("#antRuleDisplay")).toHaveText("0101");
   await expect(page.locator("#activationMaskDisplay")).toHaveText("1010");
-  await waitForRender(page);
 
   await narrator.say(page, NARRATION.intro);
-  await demo.capture(page, "controls-overview", "Initial parameter panel with 4 colors, rule 0101, and mask 1010.");
+
+  await dockSettings(page, paced);
+  await switchSettingsTab(page, "tab-rules", paced);
+  await demo.capture(
+    page,
+    "controls-overview",
+    "Docked Rules & Layers panel showing 4-color ant rule 0101 and activation mask 1010.",
+  );
 
   await narrator.say(page, NARRATION.controls);
 
   await narrator.speakDuring(page, NARRATION.step, async () => {
     await demoSelect(page, page.locator("#gridSize"), "100", paced, 250);
     await demoSweepSlider(page, "#speed", 1, paced, { durationMs: 400, pauseAfterMs: 150 });
-    await scrollToCanvas(page, paced);
+    await closeSettings(page, paced);
     for (let i = 0; i < 4; i++) {
       await demoClick(page, page.locator("#step"), paced, 260);
     }
@@ -110,10 +119,15 @@ test("Episode 1: Three coupled automata — ant, substrate, and selective Life",
   });
 
   const ranStats = await readStats(page);
+  const telemetry = await readTelemetry(page);
   expect(ranStats.generation).toBeGreaterThan(10);
   expect(ranStats.markedCells).toBeGreaterThan(5);
+  expect(telemetry.generation).toBe(ranStats.generation);
   await demo.capture(page, "classic-ant-and-life", "Emergent substrate trail with active green Game of Life cells.");
 
-  await narrator.say(page, NARRATION.stats);
+  await narrator.speakDuring(page, NARRATION.stats, async () => {
+    await dockSettings(page, paced);
+    await switchSettingsTab(page, "tab-analysis", paced);
+  });
   await showOutroSplash(page, narrator);
 });

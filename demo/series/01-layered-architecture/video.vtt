@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:02.762 --> 00:00:14.282
+00:00:02.760 --> 00:00:14.280
 Welcome to Layered Cellular Automata. Three coupled systems share one grid: binary-coded Langton ants, a multi-color substrate, and selective Conway's Game of Life.
 
 2
-00:00:15.486 --> 00:00:26.846
+00:00:19.031 --> 00:00:30.391
 By default, one ant walks a four-color substrate using the binary rule zero-one-zero-one, while the activation mask one-zero-one-zero gates where Life can bloom.
 
 3
-00:00:27.313 --> 00:00:36.593
+00:00:30.852 --> 00:00:40.132
 Let's switch to a crisp hundred-by-hundred grid, scroll to the canvas, and step forward one generation at a time to watch the ant paint its first trail.
 
 4
-00:00:37.953 --> 00:00:48.353
+00:00:41.081 --> 00:00:51.481
 Now we crank the speed to one millisecond and press Start. As the ant turns and repaints cells, bright green Life colonies spark to life along activated colors.
 
 5
-00:00:49.400 --> 00:00:58.280
+00:00:52.526 --> 00:01:01.406
 Pausing the simulation, the stats bar tracks generations, ant steps, marked terrain, live cells, and the active mask in real time.
 
