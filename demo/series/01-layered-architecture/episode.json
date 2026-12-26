@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-layered-architecture",
+  "title": "Episode 1 — Three Coupled Automata",
+  "projectName": "layered-ca",
+  "generatedAt": "2026-12-26T19:30:43.737Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 66.12,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 1: Three coupled automata — ant, substrate, and selective Life",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Welcome to Layered Cellular Automata. Three coupled systems share one grid: binary-coded Langton ants, a multi-color substrate, and selective Conway's Game of Life."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Docked Rules & Layers panel showing 4-color ant rule 0101 and activation mask 1010.",
+          "imageRelPath": "screenshots/01-controls-overview.webp",
+          "alt": "Docked Rules & Layers panel showing 4-color ant rule 0101 and activation mask 1010.",
+          "config": {
+            "label": "Docked Rules & Layers panel showing 4-color ant rule 0101 and activation mask 1010.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "By default, one ant walks a four-color substrate using the binary rule zero-one-zero-one, while the activation mask one-zero-one-zero gates where Life can bloom."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's switch to a crisp hundred-by-hundred grid, scroll to the canvas, and step forward one generation at a time to watch the ant paint its first trail."
+        },
+        {
+          "kind": "screenshot",
+          "text": "After four single steps, the ant begins marking the substrate.",
+          "imageRelPath": "screenshots/02-single-step-trail.webp",
+          "alt": "After four single steps, the ant begins marking the substrate.",
+          "config": {
+            "label": "After four single steps, the ant begins marking the substrate.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now we crank the speed to one millisecond and press Start. As the ant turns and repaints cells, bright green Life colonies spark to life along activated colors."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Emergent substrate trail with active green Game of Life cells.",
+          "imageRelPath": "screenshots/03-classic-ant-and-life.webp",
+          "alt": "Emergent substrate trail with active green Game of Life cells.",
+          "config": {
+            "label": "Emergent substrate trail with active green Game of Life cells.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Pausing the simulation, the stats bar tracks generations, ant steps, marked terrain, live cells, and the active mask in real time."
+        }
+      ],
+      "durationMs": 6911
+    }
+  ]
+}

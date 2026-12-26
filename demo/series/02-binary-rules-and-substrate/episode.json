@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-binary-rules-and-substrate",
+  "title": "Episode 2 — Binary Ant Rules & Substrate Colors",
+  "projectName": "layered-ca",
+  "generatedAt": "2026-12-26T19:30:53.319Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 56.16,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 2: Binary ant rules and multi-color substrate expansion",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Each substrate color maps to a single bit in the ant's turning rule: zero turns left, and one turns right."
+        },
+        {
+          "kind": "narration",
+          "text": "Clicking the rule bits to spell one-one-zero-zero creates a symmetric binary rule. Watch how the ant carves an expanding crystalline structure instead of chaos."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Symmetric expanding structure produced by binary ant rule 1100.",
+          "imageRelPath": "screenshots/01-rule-1100-symmetric.webp",
+          "alt": "Symmetric expanding structure produced by binary ant rule 1100.",
+          "config": {
+            "label": "Symmetric expanding structure produced by binary ant rule 1100.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&rule=1100",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&rule=1100",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "antRule": [
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "antRule": [
+                  1,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now let's expand the substrate from four colors to six. Both the color palette and the binary rule editors automatically grow to six bits."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Substrate expanded to 6 colors with 6-bit rule and mask editors.",
+          "imageRelPath": "screenshots/02-six-color-controls.webp",
+          "alt": "Substrate expanded to 6 colors with 6-bit rule and mask editors.",
+          "config": {
+            "label": "Substrate expanded to 6 colors with 6-bit rule and mask editors.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&colors=6&rule=110010&mask=101011&mode=101011",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&colors=6&rule=110010&mask=101011&mode=101011",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numColors": 6,
+              "antRule": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0
+              ],
+              "activationMask": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1
+              ],
+              "activationMode": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numColors": 6,
+                "antRule": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                "activationMask": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "activationMode": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "We can also click Random Rule to sample a fresh six-bit trajectory and reset the grid to watch a completely different multi-color terrain unfold."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Six-color substrate terrain generated by a randomized 6-bit rule.",
+          "imageRelPath": "screenshots/03-six-color-terrain.webp",
+          "alt": "Six-color substrate terrain generated by a randomized 6-bit rule.",
+          "config": {
+            "label": "Six-color substrate terrain generated by a randomized 6-bit rule.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&colors=6&rule=111010&mask=101011&mode=101011",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&colors=6&rule=111010&mask=101011&mode=101011",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numColors": 6,
+              "antRule": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0
+              ],
+              "activationMask": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1
+              ],
+              "activationMode": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numColors": 6,
+                "antRule": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "activationMask": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "activationMode": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Tiny flips in a six-bit string transform the geometry from tight crystals to sprawling, multicolored mazes."
+        }
+      ],
+      "durationMs": 9123
+    }
+  ]
+}

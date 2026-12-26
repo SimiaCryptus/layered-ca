@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-multi-ant-choreography",
+  "title": "Episode 4 — Multi-Ant Swarms & Synchronization",
+  "projectName": "layered-ca",
+  "generatedAt": "2026-12-26T19:31:08.279Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 57.44,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 4: Multi-ant spawn modes and synchronization strategies",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "A single ant is hypnotic, but up to eight ants can share the same substrate, colliding and rewriting each other's trails."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's deploy four ants in the corners using Offset Rules. Each ant rotates the base turning rule by one bit, producing symmetric kaleidoscopic interference."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Four ants positioned at the corners with Offset Rules enabled.",
+          "imageRelPath": "screenshots/01-four-ants-corners-ready.webp",
+          "alt": "Four ants positioned at the corners with Offset Rules enabled.",
+          "config": {
+            "label": "Four ants positioned at the corners with Offset Rules enabled.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=4&spawn=corners&sync=offset",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=4&spawn=corners&sync=offset",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 4,
+              "antSpawnMode": "corners",
+              "antSync": "offset"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 4,
+                "antSpawnMode": "corners",
+                "antSync": "offset"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Notice the numbered ants advancing from all four corners, weaving distinct patches that soon collide and cross-pollinate Life."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Four corner ants weaving offset-rule patterns across the grid.",
+          "imageRelPath": "screenshots/02-four-ants-offset-trails.webp",
+          "alt": "Four corner ants weaving offset-rule patterns across the grid.",
+          "config": {
+            "label": "Four corner ants weaving offset-rule patterns across the grid.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=4&spawn=corners&sync=offset",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=4&spawn=corners&sync=offset",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 4,
+              "antSpawnMode": "corners",
+              "antSync": "offset"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 4,
+                "antSpawnMode": "corners",
+                "antSync": "offset"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now let's scale up to six ants in a Grid Pattern with Independent Rules, where every ant improvises its own binary turning table."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Six independent ants spawned in a grid pattern producing dense multi-agent interference.",
+          "imageRelPath": "screenshots/03-six-ants-grid-independent.webp",
+          "alt": "Six independent ants spawned in a grid pattern producing dense multi-agent interference.",
+          "config": {
+            "label": "Six independent ants spawned in a grid pattern producing dense multi-agent interference.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=6&spawn=grid&sync=independent",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=6&spawn=grid&sync=independent",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 6,
+              "antSpawnMode": "grid",
+              "antSync": "independent"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 6,
+                "antSpawnMode": "grid",
+                "antSync": "independent"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Six independent agents turn the canvas into a living tapestry of competing highways and interlocking colonies."
+        }
+      ],
+      "durationMs": 7219
+    }
+  ]
+}

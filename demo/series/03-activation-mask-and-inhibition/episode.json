@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-activation-mask-and-inhibition",
+  "title": "Episode 3 — Positive & Negative Life Activation",
+  "projectName": "layered-ca",
+  "generatedAt": "2026-12-26T19:31:00.577Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 2
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 59.96,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 3: Positive and negative life activation masks and inhibition zones",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Not every substrate color welcomes Life. The Life Activation Mask chooses which colors trigger Life, while each color's mode sets positive or negative activation."
+        },
+        {
+          "kind": "narration",
+          "text": "Positive plus colors birth green Life colonies and clear inhibition. Negative minus colors extinguish Life and stamp dark red inhibition zones that decay over time."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's enable all four colors in the mask, alternate positive and negative modes, boost the activation radius and probability, and spawn two ants."
+        },
+        {
+          "kind": "screenshot",
+          "text": "All four colors enabled in mask 1111 with alternating +/- activation modes.",
+          "imageRelPath": "screenshots/01-mask-and-mode-config.webp",
+          "alt": "All four colors enabled in mask 1111 with alternating +/- activation modes.",
+          "config": {
+            "label": "All four colors enabled in mask 1111 with alternating +/- activation modes.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=2&mask=1111&ar=4&ap=0.75",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=2&mask=1111&ar=4&ap=0.75",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 2,
+              "activationMask": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "antActivationRadius": 4,
+              "activationProbability": 0.75
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 2,
+                "activationMask": [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "antActivationRadius": 4,
+                "activationProbability": 0.75
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Watch green Life colonies surge along positive trails while crimson inhibition halos carve competing boundaries across the grid."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Competing green Life colonies and dark red inhibition zones across the substrate.",
+          "imageRelPath": "screenshots/02-positive-negative-zones.webp",
+          "alt": "Competing green Life colonies and dark red inhibition zones across the substrate.",
+          "config": {
+            "label": "Competing green Life colonies and dark red inhibition zones across the substrate.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=2&mask=1111&ar=4&ap=0.75",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=2&mask=1111&ar=4&ap=0.75",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 2,
+              "activationMask": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "antActivationRadius": 4,
+              "activationProbability": 0.75
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 2,
+                "activationMask": [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "antActivationRadius": 4,
+                "activationProbability": 0.75
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Mutual inhibition keeps positive and negative regions isolated, creating restless, shifting borders tracked right in the live and inhibited cell counters."
+        }
+      ],
+      "durationMs": 6861
+    }
+  ]
+}

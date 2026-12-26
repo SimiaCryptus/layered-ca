@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-life-tuning-and-exploration",
+  "title": "Episode 5 — Generalized Life, Randomizer & Zoom",
+  "projectName": "layered-ca",
+  "generatedAt": "2026-12-26T19:31:19.634Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 60.8,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 5: Generalized Life rules, Randomize All, and fullscreen zoom",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Beyond Conway's classic thresholds, you can widen the Life search radius and customize birth and survival ranges for organic, botanical growth."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's raise the search radius to three, set birth to five neighbors, widen survival from three to six, and launch four ants from the center."
+        },
+        {
+          "kind": "narration",
+          "text": "With a wider neighborhood, Life forms slower, denser clusters that cling to the ants' freshly painted trails."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Generalized Life with radius 3, birth 5, and survival 3–6.",
+          "imageRelPath": "screenshots/01-generalized-life-bloom.webp",
+          "alt": "Generalized Life with radius 3, birth 5, and survival 3–6.",
+          "config": {
+            "label": "Generalized Life with radius 3, birth 5, and survival 3–6.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=4&lr=3&b=5&smin=3&smax=6",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=4&lr=3&b=5&smin=3&smax=6",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 4,
+              "lifeRadius": 3,
+              "birthRule": 5,
+              "survivalMin": 3,
+              "survivalMax": 6
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 4,
+                "lifeRadius": 3,
+                "birthRule": 5,
+                "survivalMin": 3,
+                "survivalMax": 6
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "For serendipitous discovery, click Randomize All to scramble rules, masks, and thresholds at once, then reset and start a brand-new world."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Fresh emergent world generated via Randomize All.",
+          "imageRelPath": "screenshots/02-randomized-world.webp",
+          "alt": "Fresh emergent world generated via Randomize All.",
+          "config": {
+            "label": "Fresh emergent world generated via Randomize All.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=4&rule=1001&mask=0001&mode=1000&lr=3&smax=6&ar=4&ap=0.8",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=4&rule=1001&mask=0001&mode=1000&lr=3&smax=6&ar=4&ap=0.8",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 4,
+              "antRule": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "activationMask": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "activationMode": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "lifeRadius": 3,
+              "survivalMax": 6,
+              "antActivationRadius": 4,
+              "activationProbability": 0.8
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 4,
+                "antRule": [
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                "activationMask": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "activationMode": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "lifeRadius": 3,
+                "survivalMax": 6,
+                "antActivationRadius": 4,
+                "activationProbability": 0.8
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Clicking the canvas expands the simulation to fullscreen zoom so you can inspect every pixel up close, and pressing Escape brings you right back."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Fullscreen zoomed canvas view of the live simulation.",
+          "imageRelPath": "screenshots/03-fullscreen-zoom.webp",
+          "alt": "Fullscreen zoomed canvas view of the live simulation.",
+          "config": {
+            "label": "Fullscreen zoomed canvas view of the live simulation.",
+            "experimentSlug": "layered-ca",
+            "url": "../../../index.html#spd=1&grid=100&ants=4&rule=1001&mask=0001&mode=1000&lr=3&smax=6&ar=4&ap=0.8",
+            "autoplayUrl": "../../../index.html?autoplay=1#spd=1&grid=100&ants=4&rule=1001&mask=0001&mode=1000&lr=3&smax=6&ar=4&ap=0.8",
+            "paramsDiff": {
+              "speed": 1,
+              "gridSize": 100,
+              "numAnts": 4,
+              "antRule": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "activationMask": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "activationMode": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "lifeRadius": 3,
+              "survivalMax": 6,
+              "antActivationRadius": 4,
+              "activationProbability": 0.8
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "layered-ca",
+              "v": 1,
+              "params": {
+                "speed": 1,
+                "gridSize": 100,
+                "numAnts": 4,
+                "antRule": [
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                "activationMask": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "activationMode": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "lifeRadius": 3,
+                "survivalMax": 6,
+                "antActivationRadius": 4,
+                "activationProbability": 0.8
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 10853
+    }
+  ]
+}
