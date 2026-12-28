@@ -1,0 +1,494 @@
+{
+  "$schema": "cognotik-math-configs-manifest/v1",
+  "experiment": "layered-ca",
+  "dir": "layered_ca",
+  "title": "Layered Cellular Automata",
+  "generatedAt": "2026-12-27T00:45:57.979Z",
+  "configs": [
+    {
+      "id": "classic-4-color",
+      "title": "Classic 4-Color Coupled Substrate (Baseline)",
+      "description": "A single Langton ant on a 4-color substrate (rule 0101, mask 1010) sparks self-sustaining radius-2 Life colonies that expand across fertile color-0 tiles.",
+      "tags": [
+        "active-life-corridor",
+        "P1"
+      ],
+      "preset": "default",
+      "params": {
+        "gridSize": 100
+      },
+      "paramsDiff": {
+        "gridSize": 100
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "preset": "default",
+        "params": {
+          "gridSize": 100
+        }
+      },
+      "urlSuffix": "?preset=default#grid=100",
+      "autoplaySuffix": "?preset=default&autoplay=1#grid=100",
+      "render": "configs/renders/classic-4-color.webp",
+      "hash": "4f65be5f3233",
+      "metrics": {
+        "markedCells": 88,
+        "liveCells": 2147,
+        "peakLiveCells": 2237,
+        "inhibitedCells": 0,
+        "substrateEntropyBits": 1.9074,
+        "telemetry": "gen 330 · life 2192",
+        "canvas": "600x600",
+        "renderMs": 2169,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:46.105Z"
+    },
+    {
+      "id": "quad-swarm-offset",
+      "title": "Quad Swarm Corner Interference (Offset Rules)",
+      "description": "Four corner-spawned ants with cyclically rotated turn tables (0110, 1100, 1001, 0011) carve 240 marked tiles and cross-pollinate competing positive and negative Life zones.",
+      "tags": [
+        "multi-ant-interference",
+        "P2"
+      ],
+      "preset": "quad-swarm",
+      "params": {
+        "gridSize": 100,
+        "numAnts": 4,
+        "antSpawnMode": "corners",
+        "antSync": "offset",
+        "antRule": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "activationMode": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "speed": 15
+      },
+      "paramsDiff": {
+        "speed": 15,
+        "gridSize": 100,
+        "numAnts": 4,
+        "antSpawnMode": "corners",
+        "antSync": "offset",
+        "antRule": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "preset": "quad-swarm",
+        "params": {
+          "gridSize": 100
+        }
+      },
+      "urlSuffix": "?preset=quad-swarm#grid=100",
+      "autoplaySuffix": "?preset=quad-swarm&autoplay=1#grid=100",
+      "render": "configs/renders/quad-swarm-offset.webp",
+      "hash": "85a689fe5781",
+      "metrics": {
+        "markedCells": 240,
+        "liveCells": 2095,
+        "peakLiveCells": 2238,
+        "peakInhibitedCells": 27,
+        "substrateEntropyBits": 1.6592,
+        "telemetry": "gen 364 · life 2095",
+        "canvas": "600x600",
+        "renderMs": 2057,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:48.213Z"
+    },
+    {
+      "id": "inhibitor-garden",
+      "title": "6-Color Inhibitor Garden (Mode Isolation)",
+      "description": "Six substrate colors achieve the highest color entropy (2.37 bits) while four negative-mode colors stamp decaying red inhibition scars that partition Life into isolated ecological islands.",
+      "tags": [
+        "inhibitory-ecosystem",
+        "P3"
+      ],
+      "preset": "inhibitor-garden",
+      "params": {
+        "gridSize": 100,
+        "numColors": 6,
+        "numAnts": 2,
+        "antRule": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "activationMode": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "lifeRadius": 3,
+        "birthRule": 4,
+        "survivalMin": 3,
+        "survivalMax": 5,
+        "antActivationRadius": 3,
+        "activationProbability": 0.55,
+        "speed": 20
+      },
+      "paramsDiff": {
+        "speed": 20,
+        "gridSize": 100,
+        "numColors": 6,
+        "numAnts": 2,
+        "antRule": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "activationMode": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "lifeRadius": 3,
+        "birthRule": 4,
+        "survivalMin": 3,
+        "survivalMax": 5,
+        "antActivationRadius": 3,
+        "activationProbability": 0.55
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "preset": "inhibitor-garden",
+        "params": {
+          "gridSize": 100
+        }
+      },
+      "urlSuffix": "?preset=inhibitor-garden#grid=100",
+      "autoplaySuffix": "?preset=inhibitor-garden&autoplay=1#grid=100",
+      "render": "configs/renders/inhibitor-garden.webp",
+      "hash": "3c2c2c552789",
+      "metrics": {
+        "markedCells": 132,
+        "liveCells": 1261,
+        "peakLiveCells": 1596,
+        "inhibitedCells": 19,
+        "peakInhibitedCells": 31,
+        "substrateEntropyBits": 2.3695,
+        "telemetry": "gen 344 · life 1401",
+        "canvas": "600x600",
+        "renderMs": 2914,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:51.159Z"
+    },
+    {
+      "id": "crystal-lattice-von-neumann",
+      "title": "Crystal Lattice & Von Neumann Fragility (r = 1)",
+      "description": "At Euclidean Life radius r = 1, each cell only checks 4 orthogonal neighbors, starving B3/S23 Life (peakLive = 2) even as 4 grid-spawned ants paint 352 symmetric 8-color tiles.",
+      "tags": [
+        "starved-life-transition",
+        "P4"
+      ],
+      "preset": "crystal-lattice",
+      "params": {
+        "gridSize": 100,
+        "numColors": 8,
+        "numAnts": 4,
+        "antSpawnMode": "grid",
+        "antRule": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMode": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "lifeRadius": 1,
+        "antActivationRadius": 2,
+        "activationProbability": 0.35,
+        "speed": 15
+      },
+      "paramsDiff": {
+        "speed": 15,
+        "gridSize": 100,
+        "numColors": 8,
+        "numAnts": 4,
+        "antSpawnMode": "grid",
+        "antRule": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMask": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "activationMode": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "lifeRadius": 1,
+        "activationProbability": 0.35
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "preset": "crystal-lattice",
+        "params": {
+          "gridSize": 100
+        }
+      },
+      "urlSuffix": "?preset=crystal-lattice#grid=100",
+      "autoplaySuffix": "?preset=crystal-lattice&autoplay=1#grid=100",
+      "render": "configs/renders/crystal-lattice-von-neumann.webp",
+      "hash": "a2d90e96cb38",
+      "metrics": {
+        "markedCells": 352,
+        "liveCells": 0,
+        "peakLiveCells": 2,
+        "inhibitedCells": 20,
+        "substrateEntropyBits": 2.0504,
+        "telemetry": "gen 367 · life 0",
+        "canvas": "600x600",
+        "renderMs": 1752,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:52.967Z"
+    },
+    {
+      "id": "botanical-radius-3-bloom",
+      "title": "Extended-Radius Botanical Colonies (r = 3, B5/S3–6)",
+      "description": "Widening the Euclidean neighborhood to radius 3 (28 neighbors) with B5/S3–6 produces compact, slow-growing botanical clusters that cling tightly to the four ants' trails.",
+      "tags": [
+        "botanical-corridor",
+        "P5"
+      ],
+      "preset": null,
+      "params": {
+        "gridSize": 100,
+        "numAnts": 4,
+        "lifeRadius": 3,
+        "birthRule": 5,
+        "survivalMin": 3,
+        "survivalMax": 6,
+        "activationProbability": 0.6,
+        "speed": 15
+      },
+      "paramsDiff": {
+        "speed": 15,
+        "gridSize": 100,
+        "numAnts": 4,
+        "lifeRadius": 3,
+        "birthRule": 5,
+        "survivalMin": 3,
+        "survivalMax": 6,
+        "activationProbability": 0.6
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "params": {
+          "speed": 15,
+          "gridSize": 100,
+          "numAnts": 4,
+          "lifeRadius": 3,
+          "birthRule": 5,
+          "survivalMin": 3,
+          "survivalMax": 6,
+          "activationProbability": 0.6
+        }
+      },
+      "urlSuffix": "#spd=15&grid=100&ants=4&lr=3&b=5&smin=3&smax=6&ap=0.6",
+      "autoplaySuffix": "?autoplay=1#spd=15&grid=100&ants=4&lr=3&b=5&smin=3&smax=6&ap=0.6",
+      "render": "configs/renders/botanical-radius-3-bloom.webp",
+      "hash": "676208423740",
+      "metrics": {
+        "markedCells": 235,
+        "liveCells": 138,
+        "peakLiveCells": 190,
+        "inhibitedCells": 0,
+        "substrateEntropyBits": 1.9157,
+        "telemetry": "gen 360 · life 64",
+        "canvas": "600x600",
+        "renderMs": 2802,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:55.842Z"
+    },
+    {
+      "id": "zero-seeding-barren-edge",
+      "title": "Decoupled Pure Ant Substrate (Zero Seeding Edge Case)",
+      "description": "Setting ant activation radius and probability to 0 cleanly decouples the Life layer (0 live and 0 inhibited cells) while preserving the exact 4-color Langton ant trajectory (88 marked cells).",
+      "tags": [
+        "pure-ant-substrate",
+        "P6"
+      ],
+      "preset": null,
+      "params": {
+        "gridSize": 100,
+        "antActivationRadius": 0,
+        "activationProbability": 0
+      },
+      "paramsDiff": {
+        "gridSize": 100,
+        "antActivationRadius": 0,
+        "activationProbability": 0
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 300,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "layered-ca",
+        "v": 1,
+        "params": {
+          "gridSize": 100,
+          "antActivationRadius": 0,
+          "activationProbability": 0
+        }
+      },
+      "urlSuffix": "#grid=100&ar=0&ap=0",
+      "autoplaySuffix": "?autoplay=1#grid=100&ar=0&ap=0",
+      "render": "configs/renders/zero-seeding-barren-edge.webp",
+      "hash": "2d148c1aa9f9",
+      "metrics": {
+        "markedCells": 88,
+        "liveCells": 0,
+        "peakLiveCells": 0,
+        "inhibitedCells": 0,
+        "substrateEntropyBits": 1.9074,
+        "telemetry": "gen 336 · life 0",
+        "canvas": "600x600",
+        "renderMs": 2098,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T00:45:57.974Z"
+    }
+  ]
+}
